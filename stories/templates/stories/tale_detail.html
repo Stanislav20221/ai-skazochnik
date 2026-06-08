@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ tale.title }}</title>
+</head>
+<body>
+    {% if messages %}
+    <div>
+        {% for message in messages %}
+            <p style="color: {% if message.tags == 'error' %}red{% else %}green{% endif %};">
+                {{ message }}
+            </p>
+        {% endfor %}
+    </div>
+    {% endif %}
+    <p>
+        <a href="{% url 'home' %}">Создать новую сказку</a> |
+        <a href="{% url 'tale_list' %}">Все сказки</a>
+    </p>
+
+    <h1>{{ tale.title }}</h1>
+
+    <p><strong>Герои:</strong> {{ tale.heroes }}</p>
+    <p><strong>Возраст:</strong> {{ tale.age_group }}</p>
+    <p><strong>Мораль:</strong> {{ tale.moral }}</p>
+    <p><strong>Дата:</strong> {{ tale.created_at|date:"d.m.Y H:i" }}</p>
+    {% if error %}
+        <p style="color: red;">{{ error }}</p>
+    {% endif %}
+
+    <h2>Озвучка</h2>
+
+    {% if tale.audio_file %}
+        <audio controls>
+            <source src="{{ tale.audio_file.url }}" type="audio/mpeg">
+            Ваш браузер не поддерживает аудио.
+        </audio>
+
+        <p><strong>Тональность:</strong> {{ tale.voice_tone }}</p>
+    {% endif %}
+
+    <form method="post" action="{% url 'generate_tale_audio' tale.id %}">
+        {% csrf_token %}
+
+        <label>Тональность озвучки:</label>
+        <select name="tone">
+            <option value="добрая сказочная тональность">Добрая сказочная</option>
+            <option value="весёлая и энергичная тональность">Весёлая и энергичная</option>
+            <option value="спокойная перед сном">Спокойная перед сном</option>
+            <option value="таинственная лесная сказка">Таинственная лесная сказка</option>
+        </select>
+
+        <button type="submit">Озвучить сказку</button>
+    </form>
+    <h2>Мультфильм</h2>
+
+    {% if tale.video_file %}
+        <video width="800" controls>
+            <source src="{{ tale.video_file.url }}" type="video/mp4">
+            Ваш браузер не поддерживает видео.
+        </video>
+    {% endif %}
+
+    <form method="post" action="{% url 'generate_tale_video' tale.id %}">
+        {% csrf_token %}
+        <button type="submit">
+            🎬 Создать мультфильм
+        </button>
+    </form>
+    <h2>Текст сказки</h2>
+    <p>{{ tale.story_text }}</p>
+
+    {% if scenes %}
+        <h2>Сцены для мультфильма</h2>
+
+        {% for scene in scenes %}
+            <div style="margin-bottom: 24px;">
+                <h3>Сцена {{ scene.number }} — {{ scene.title }}</h3>
+                <p><strong>Описание:</strong> {{ scene.description }}</p>
+                <p><strong>Диалог:</strong> {{ scene.dialogue }}</p>
+                <p><strong>Промпт для видео:</strong> {{ scene.video_prompt }}</p>
+                {% if scene.image_file %}
+                    <img src="{{ scene.image_file.url }}"
+                        alt="{{ scene.title }}"
+                        style="max-width: 400px; display:block; margin-bottom:10px;">
+
+                    {% if scene.scene_video_file %}
+                        <video width="400" controls>
+                            <source src="{{ scene.scene_video_file.url }}" type="video/mp4">
+                            Ваш браузер не поддерживает видео.
+                        </video>
+                    {% endif %}
+                    <form method="post"
+                        action="{% url 'generate_scene_audio' scene.id %}">
+                        {% csrf_token %}
+                        <button type="submit">
+                            🎤 Озвучить сцену
+                        </button>
+                        {% if scene.scene_audio_file %}
+                            <audio controls style="display:block; margin:10px 0;">
+                                <source src="{{ scene.scene_audio_file.url }}" type="audio/mpeg">
+                                Ваш браузер не поддерживает аудио.
+                            </audio>
+                        {% endif %}
+                    </form>
+                    <form method="post"
+                        action="{% url 'generate_scene_video' scene.id %}">
+                        {% csrf_token %}
+                        <button type="submit">
+                            🎥 Анимировать сцену
+                        </button>
+                    </form>
+                    {% if scene.scene_final_video %}
+                        <video width="400" controls>
+                            <source src="{{ scene.scene_final_video.url }}" type="video/mp4">
+                            Ваш браузер не поддерживает видео.
+                        </video>
+                    {% endif %}
+
+                    <form method="post" action="{% url 'merge_scene_video' scene.id %}">
+                        {% csrf_token %}
+                        <button type="submit">
+                            🎞️ Объединить видео и озвучку сцены
+                        </button>
+                    </form>
+
+                    {% if scene.models_lab_request_id %}
+                        <form method="post"
+                            action="{% url 'check_scene_video' scene.id %}">
+                            {% csrf_token %}
+                            <button type="submit">
+                                ✅ Проверить видео
+                            </button>
+                        </form>
+
+                        <p>
+                            <strong>ModelsLab ID:</strong>
+                            {{ scene.models_lab_request_id }}
+                        </p>
+                    {% endif %}
+                {% endif %}
+
+            <form method="post" action="{% url 'generate_scene_image' scene.id %}">
+                {% csrf_token %}
+                <button type="submit">Создать иллюстрацию</button>
+            </form>
+            </div>
+        {% endfor %}
+    {% endif %}
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Мои сказки</title>
+</head>
+<body>
+    <h1>Мои сказки</h1>
+
+    <p>
+        <a href="{% url 'home' %}">Создать новую сказку</a>
+    </p>
+
+    {% if tales %}
+        <ul>
+            {% for tale in tales %}
+                <li>
+                    <a href="{% url 'tale_detail' tale.id %}">
+                        {{ tale.title }}
+                    </a>
+                    — {{ tale.created_at|date:"d.m.Y H:i" }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>Пока сказок нет.</p>
+    {% endif %}
+</body>
+</html>

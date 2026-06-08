@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Генератор сказок</title>
+</head>
+<body>
+    <h1>Генератор сказок</h1>
+    <p>
+        <a href="{% url 'tale_list' %}">Мои сказки</a>
+    </p>
+    {% if error %}
+        <p style="color: red;">{{ error }}</p>
+    {% endif %}
+
+    <p>Выберите героев будущей сказки:</p>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <label>
+            <input type="checkbox" name="heroes" value="Лиса">
+            Лиса
+        </label>
+        <br>
+
+        <label>
+            <input type="checkbox" name="heroes" value="Волк">
+            Волк
+        </label>
+        <br>
+
+        <label>
+            <input type="checkbox" name="heroes" value="Заяц">
+            Заяц
+        </label>
+
+        <br><br>
+
+        <label>Возраст ребёнка:</label>
+        <select name="age_group">
+            <option value="3-5 лет">3-5 лет</option>
+            <option value="6-8 лет">6-8 лет</option>
+            <option value="9-12 лет">9-12 лет</option>
+        </select>
+
+        <br><br>
+
+        <label>Мораль сказки:</label>
+        <select name="moral">
+            <option value="дружба">Дружба</option>
+            <option value="честность">Честность</option>
+            <option value="смелость">Смелость</option>
+            <option value="взаимопомощь">Взаимопомощь</option>
+        </select>
+
+        <br><br>
+
+        <button type="submit">Создать сказку</button>
+    </form>
+
+    {% if fairy_tale %}
+        <hr>
+
+        <h2>{{ fairy_tale.title }}</h2>
+
+        <p><strong>Герои:</strong> {{ fairy_tale.heroes }}</p>
+        <p><strong>Возраст:</strong> {{ fairy_tale.age_group }}</p>
+        <p><strong>Мораль:</strong> {{ fairy_tale.moral }}</p>
+
+        <h3>Текст сказки</h3>
+        <p>{{ fairy_tale.story_text }}</p>
+
+        {% if scenes %}
+            <h3>Сцены для мультфильма</h3>
+
+            {% for scene in scenes %}
+                <div style="margin-bottom: 24px;">
+                    <h4>Сцена {{ scene.number }} — {{ scene.title }}</h4>
+
+                    <p><strong>Описание:</strong> {{ scene.description }}</p>
+                    <p><strong>Диалог:</strong> {{ scene.dialogue }}</p>
+                    <p><strong>Промпт для видео:</strong> {{ scene.video_prompt }}</p>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endif %}
+</body>
+</html>
